@@ -6,6 +6,7 @@ import 'package:venera_next/foundation/appdata.dart';
 import 'package:venera_next/foundation/extensions.dart';
 import 'package:venera_next/foundation/translations.dart';
 import 'package:venera_next/network/app_dio.dart';
+import 'package:venera_next/network/jsdelivr_mirror.dart';
 
 import 'parser.dart';
 import 'source.dart';
@@ -198,13 +199,10 @@ class SourceRepositories extends ChangeNotifier {
     final ownsClient = client == null && _client == null;
     late Response<String> response;
     try {
-      response = await dio.get<String>(
+      response = await getStringWithJsdelivrFallback(
+        dio,
         base.toString(),
         cancelToken: cancelToken,
-        options: Options(
-          responseType: ResponseType.plain,
-          headers: {'cache-time': 'no'},
-        ),
       );
     } finally {
       if (ownsClient) dio.close();

@@ -16,6 +16,7 @@ import 'package:venera_next/foundation/context.dart';
 import 'package:venera_next/foundation/log.dart';
 import 'package:venera_next/network/app_dio.dart';
 import 'package:venera_next/network/cookie_jar.dart';
+import 'package:venera_next/network/jsdelivr_mirror.dart';
 import 'package:venera_next/routing/webview.dart';
 import 'package:venera_next/foundation/file_interaction.dart';
 import 'package:venera_next/foundation/translations.dart';
@@ -84,13 +85,10 @@ class ComicSourcePage extends StatelessWidget {
         cancelToken: token,
       );
       if (token.isCancelled) return;
-      final res = await dio.get<String>(
+      final res = await getStringWithJsdelivrFallback(
+        dio,
         url,
         cancelToken: token,
-        options: Options(
-          responseType: ResponseType.plain,
-          headers: {'cache-time': 'no'},
-        ),
       );
       if (token.isCancelled) return;
       await ComicSourceManager().replaceScript(

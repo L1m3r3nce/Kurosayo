@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:venera_next/foundation/translations.dart';
 import 'package:venera_next/network/app_dio.dart';
+import 'package:venera_next/network/jsdelivr_mirror.dart';
 
 import 'parser.dart' show sourceClassName;
 import 'source_repositories.dart';
@@ -85,13 +86,10 @@ class SourceImportPreview {
     url = SourceRepositories.normalizeUrl(url);
     final dio = client ?? AppDio();
     try {
-      final response = await dio.get<String>(
+      final response = await getStringWithJsdelivrFallback(
+        dio,
         url,
         cancelToken: cancelToken,
-        options: Options(
-          responseType: ResponseType.plain,
-          headers: {'cache-time': 'no'},
-        ),
       );
       if (response.statusCode != 200 || response.data == null) {
         throw 'Failed to load source'.tl;

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:venera_next/foundation/translations.dart';
 import 'package:venera_next/network/app_dio.dart';
+import 'package:venera_next/network/jsdelivr_mirror.dart';
 
 import 'comic_source_manager.dart';
 import 'source.dart';
@@ -303,13 +304,10 @@ class SourceInstallations extends ChangeNotifier {
         if (task.url != null) task.fileContents = null;
       } else {
         dio = _client ?? AppDio();
-        final response = await dio.get<String>(
+        final response = await getStringWithJsdelivrFallback(
+          dio,
           task.url!,
           cancelToken: token,
-          options: Options(
-            responseType: ResponseType.plain,
-            headers: {'cache-time': 'no'},
-          ),
           onReceiveProgress: (received, total) {
             if (task._attempt != attempt || token.isCancelled) return;
             // Notify at most once per percentage point for ordinary responses.
